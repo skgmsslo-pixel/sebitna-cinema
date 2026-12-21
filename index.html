@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>세빛나 영화관 — 캠프 인솔 앱</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .seat-cell {
+      transition: transform 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+    }
+    .seat-cell:active {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24 md:pb-10">
+
+  <!-- Simple Clean Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
+          <i data-lucide="clapperboard" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">세빛나 영화관 · 캠프 인솔</h1>
+          <p class="text-xs text-slate-500 truncate">좌석배정표 · 주차 정산 · 버스 관리</p>
+        </div>
+      </div>
+
+      <!-- Compact Live Counters -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 text-xs font-semibold">
+        <span id="header-seat-pill" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+          배정 0명
+        </span>
+        <span id="header-car-pill" class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+          차량 0대
+        </span>
+        <span id="header-bus-pill" class="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
+          버스 0명
+        </span>
+        <span id="header-sync-pill" class="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200 text-[11px]">
+          <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>연결 대기
+        </span>
+      </div>
+    </div>
+
+    <!-- Desktop Tabs -->
+    <nav aria-label="주요 메뉴" class="hidden md:block border-t border-slate-100 bg-slate-50/70">
+      <div class="max-w-4xl mx-auto px-4 flex items-center gap-1.5 py-2">
+        <button data-tab="notices" class="nav-tab-desktop flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-sm font-semibold transition">
+          <i data-lucide="megaphone" class="w-4 h-4"></i>
+          <span>공지사항</span>
+        </button>
+        <button data-tab="seats" class="nav-tab-desktop flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-sm font-semibold transition">
+          <i data-lucide="armchair" class="w-4 h-4"></i>
+          <span>좌석배정표</span>
+        </button>
+        <button data-tab="parking" class="nav-tab-desktop flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-sm font-semibold transition">
+          <i data-lucide="car" class="w-4 h-4"></i>
+          <span>차량등록</span>
+        </button>
+        <button data-tab="bus" class="nav-tab-desktop flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-sm font-semibold transition">
+          <i data-lucide="bus" class="w-4 h-4"></i>
+          <span>버스신청</span>
+        </button>
+        <button data-tab="busAssign" class="nav-tab-desktop flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-sm font-semibold transition">
+          <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+          <span>버스배정</span>
+        </button>
+        <button data-tab="dining" class="nav-tab-desktop flex-1 inline-flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap">
+          <i data-lucide="utensils" class="w-4 h-4"></i>
+          <span>식당정보</span>
+        </button>
+        <button data-tab="receipts" class="nav-tab-desktop flex-1 inline-flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap">
+          <i data-lucide="receipt" class="w-4 h-4"></i>
+          <span>영수증 업로드</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 py-5 space-y-5">
+
+    <!-- TAB 2: 좌석배정표 -->
+    <section id="panel-seats" class="space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">1관 춘천 엔타점 메가박스 좌석배정표</h2>
+            <p class="text-xs text-slate-500 mt-0.5">총 236석 중 <strong id="seat-total-assigned" class="text-indigo-700">199명</strong> 배정 (1조~28조 · 스태프) · 조를 선택하면 좌석이 강조됩니다.</p>
+          </div>
+          <button id="btn-seat-copy" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>조별 좌석 복사</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <div class="sm:col-span-5">
+            <select id="group-select-filter" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:border-indigo-500"></select>
+          </div>
+          <div class="sm:col-span-5 relative">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input
+              id="student-search-input"
+              type="text"
+              placeholder="조, 선생님 성함, 좌석번호 검색 (예: 12조, 김혜, C5)"
+              class="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500"
+            />
+          </div>
+          <div class="sm:col-span-2">
+            <button id="btn-seat-filter-reset" type="button" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+              전체 보기
+            </button>
+          </div>
+        </div>
+
+        <div id="selected-group-banner" class="hidden rounded-xl bg-indigo-50 border border-indigo-200 px-3.5 py-2.5 text-xs sm:text-sm text-indigo-950 flex flex-wrap items-center justify-between gap-2"></div>
+      </div>
+
+      <!-- Full 20-col Theater Seat Map -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 space-y-3">
+        <div class="flex items-center justify-between text-[11px] text-slate-400 px-1">
+          <span>← 좌우로 스크롤하여 전체 20열 좌석을 확인하세요</span>
+          <span>통로: 4-5열, 16-17열 사이</span>
+        </div>
+
+        <div class="overflow-x-auto pb-2">
+          <div class="min-w-[1140px] space-y-2">
+            <div class="h-8 rounded-t-2xl bg-slate-800 text-white text-xs font-bold tracking-[0.2em] flex items-center justify-center">
+              1관 춘천 엔타점 메가박스 SCREEN (236석)
+            </div>
+            <div id="seat-map-grid" class="space-y-1.5"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-4 pt-2 border-t border-slate-100 text-xs text-slate-600">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded bg-slate-800 inline-block"></span>스태프 (B열 4석)
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded bg-indigo-100 border border-indigo-300 inline-block"></span>조별 배정 좌석 (색상으로 조 구분)
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded bg-slate-50 border border-slate-200 inline-block"></span>빈 좌석
+          </span>
+        </div>
+      </div>
+
+      <!-- Group Summary List -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-slate-900">조별 좌석 배정 요약</h3>
+          <span id="group-summary-count" class="text-xs text-slate-500">총 199명</span>
+        </div>
+        <div id="student-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 차량등록 (주차비 정산 취합용 - 비고 제거) -->
+    <section id="panel-parking" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">차량등록 (주차비 일괄 정산용)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">차량번호와 이름만 등록해 두면 나중에 한 번에 복사하거나 엑셀(CSV)로 받아 영화관에 제출할 수 있습니다.</p>
+        </div>
+
+        <form id="car-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <div class="sm:col-span-5">
+            <label for="car-plate" class="block text-xs font-semibold text-slate-700 mb-1">차량번호 *</label>
+            <input id="car-plate" type="text" required placeholder="예: 123가 4567" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-900 focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div class="sm:col-span-5">
+            <label for="car-owner" class="block text-xs font-semibold text-slate-700 mb-1">이름 *</label>
+            <input id="car-owner" type="text" required placeholder="김선생" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div class="sm:col-span-2 flex items-end">
+            <button type="submit" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition">
+              등록
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2">
+            <h3 class="text-sm font-bold text-slate-900">정산 제출용 차량 목록</h3>
+            <span id="car-count-badge" class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">0대</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-copy-cars" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>전체 목록 복사</span>
+            </button>
+            <button id="btn-export-cars-csv" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>엑셀(CSV) 저장</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs text-slate-500">
+                <th class="py-2 pr-3 font-semibold w-12">No</th>
+                <th class="py-2 pr-3 font-semibold">차량번호</th>
+                <th class="py-2 pr-3 font-semibold">이름</th>
+                <th class="py-2 text-right font-semibold w-16">삭제</th>
+              </tr>
+            </thead>
+            <tbody id="car-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 공지사항 -->
+    <section id="panel-notices" class="hidden space-y-4">
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-200/70 text-amber-900 text-[11px] font-bold mb-1.5">
+            🎬 즐거운 영화관람 · 이것만은 꼭 지켜요!
+          </div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">2027. 1. 9.(토) 오전 10시 · 엔타 메가박스 2층</h2>
+          <p class="text-xs text-slate-600 mt-0.5">상영작: <strong>부활 - 그 사랑</strong> · 오전 9시 40분 출석체크</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-copy-notices" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold transition">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>공지 복사</span>
+          </button>
+          <button id="btn-open-notice-modal" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>공지 추가</span>
+          </button>
+        </div>
+      </div>
+      <div id="notice-list" class="space-y-3"></div>
+      <div class="text-center py-2 text-xs font-semibold text-slate-500">
+        안전하고 즐거운 영화관람을 위해 잘 지킬 수 있겠죠? 😊
+      </div>
+    </section>
+
+    <!-- TAB 4: 버스신청 (호차 제거, 조/교사명 + 탑승자명 + 인원수 자동취합) -->
+    <section id="panel-bus" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">버스 신청</h2>
+            <p class="text-xs text-slate-500 mt-0.5">조별 탑승자와 인원수를 입력하면 전체 인원이 자동 취합됩니다.</p>
+          </div>
+          <div class="px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-xs font-bold text-sky-800">
+            총 신청 인원 <span id="bus-total-count-top" class="text-base text-sky-600 ml-1">0</span>명
+          </div>
+        </div>
+
+        <form id="bus-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <div class="sm:col-span-3">
+            <label for="bus-teacher" class="block text-xs font-semibold text-slate-700 mb-1">조/교사명 *</label>
+            <input id="bus-teacher" type="text" required placeholder="예: 1조 김선생" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div class="sm:col-span-5">
+            <label for="bus-passengers" class="block text-xs font-semibold text-slate-700 mb-1">탑승자명(교사, 학생) *</label>
+            <input id="bus-passengers" type="text" required placeholder="예: 김선생, 김민준, 이서윤, 박도윤" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="bus-headcount" class="block text-xs font-semibold text-slate-700 mb-1">인원수 *</label>
+            <input id="bus-headcount" type="number" min="1" max="100" required value="1" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-900 focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div class="sm:col-span-2 flex items-end">
+            <button type="submit" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition">
+              신청
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Bus Applications Table with Auto Total -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h3 class="text-sm font-bold text-slate-900">버스 신청 현황</h3>
+            <span id="bus-entry-count" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold">0건</span>
+          </div>
+          <button id="btn-copy-bus-apps" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>신청 현황 복사</span>
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs text-slate-500">
+                <th class="py-2 pr-3 font-semibold whitespace-nowrap">조/교사명</th>
+                <th class="py-2 pr-3 font-semibold">탑승자명(교사, 학생)</th>
+                <th class="py-2 pr-3 font-semibold text-right whitespace-nowrap w-20">인원수</th>
+                <th class="py-2 text-right font-semibold w-14">삭제</th>
+              </tr>
+            </thead>
+            <tbody id="bus-app-tbody" class="divide-y divide-slate-100"></tbody>
+            <tfoot>
+              <tr class="border-t-2 border-slate-200 bg-slate-50/80 font-bold text-slate-900">
+                <td colspan="2" class="py-2.5 pl-2 text-xs sm:text-sm">자동 취합 총 인원</td>
+                <td id="bus-total-count-foot" class="py-2.5 pr-3 text-right text-sky-700 whitespace-nowrap">0명</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: 버스배정 (관리자가 배정표 작성 후 공지용) -->
+    <section id="panel-busAssign" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">버스배정표 공지</h2>
+          <p class="text-xs text-slate-500 mt-0.5">확정된 호차별 버스배정표를 공지하고 확인하는 공간입니다.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-copy-bus-assign" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>배정표 복사</span>
+          </button>
+          <button id="btn-open-assign-modal" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>배정표 공지 추가</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-2">
+        <div class="flex items-start gap-2 text-xs sm:text-sm text-slate-900">
+          <span class="px-2 py-0.5 rounded-md bg-amber-200/80 text-amber-950 font-bold text-[11px] shrink-0 mt-0.5">탑승시각</span>
+          <span class="font-bold">13시 10분 (13시까지 집결)</span>
+        </div>
+        <div class="flex items-start gap-2 text-xs sm:text-sm text-rose-900">
+          <span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 font-bold text-[11px] shrink-0 mt-0.5">주의사항</span>
+          <span class="leading-relaxed">버스가 5분 이상 정차하지 못하니 10분 전에는 모여있어야 탑승이 가능합니다.</span>
+        </div>
+      </div>
+
+      <div id="bus-assign-list" class="space-y-3"></div>
+    </section>
+
+    <!-- TAB 6: 식당정보 -->
+    <section id="panel-dining" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">춘천 엔타 식당 15,000원 이하 한눈에 보기</h2>
+            <p class="text-xs text-slate-500 mt-0.5">2026.12.21 온라인 조사 · 방문 전 매장에서 가격 확인</p>
+          </div>
+          <button id="btn-copy-dining" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>식당 요약 복사</span>
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500 bg-slate-50/80">
+                <th class="py-2 px-3 font-semibold">식당</th>
+                <th class="py-2 px-3 font-semibold">대표메뉴</th>
+                <th class="py-2 px-3 font-semibold text-right">가격</th>
+              </tr>
+            </thead>
+            <tbody id="dining-summary-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="dining-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+    </section>
+
+    <!-- TAB 7: 영수증 업로드 (점심 식사비 정산용) -->
+    <section id="panel-receipts" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">영수증 업로드 (점심 식사비 정산)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">점심 식사 후 담임선생님께서 총금액, 영수증 사진, 입금 계좌번호를 등록해 주세요.</p>
+          </div>
+          <div class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800">
+            정산 총액 <span id="receipt-total-top" class="text-base text-emerald-700 ml-1">0</span>원
+          </div>
+        </div>
+
+        <form id="receipt-form" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div class="sm:col-span-3">
+            <label for="receipt-teacher" class="block text-xs font-semibold text-slate-700 mb-1">조-분반교사명 *</label>
+            <input id="receipt-teacher" type="text" required placeholder="예: 1조-김혜" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div class="sm:col-span-3">
+            <label for="receipt-amount" class="block text-xs font-semibold text-slate-700 mb-1">총금액 (원) *</label>
+            <input id="receipt-amount" type="number" min="1" step="100" required placeholder="예: 78000" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-900 focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div class="sm:col-span-3">
+            <label for="receipt-file" class="block text-xs font-semibold text-slate-700 mb-1">영수증 사진 *</label>
+            <input id="receipt-file" type="file" accept="image/*" required class="w-full px-2 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+          </div>
+          <div class="sm:col-span-3">
+            <label for="receipt-account" class="block text-xs font-semibold text-slate-700 mb-1">은행-계좌번호 *</label>
+            <input id="receipt-account" type="text" required placeholder="예: 국민 123456-01-123456" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div class="sm:col-span-12 flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div id="receipt-preview-box" class="hidden items-center gap-2 text-xs text-slate-600">
+              <img id="receipt-preview-img" src="" alt="영수증 미리보기" class="w-10 h-10 rounded-lg object-cover border border-slate-200" />
+              <span id="receipt-preview-name" class="font-medium"></span>
+            </div>
+            <button type="submit" class="sm:ml-auto w-full sm:w-auto px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition">
+              영수증 등록
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2">
+            <h3 class="text-sm font-bold text-slate-900">등록된 영수증 정산 목록</h3>
+            <span id="receipt-count-badge" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">0건</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-copy-receipts" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>정산 목록 복사</span>
+            </button>
+            <button id="btn-export-receipts-csv" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>엑셀(CSV) 저장</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs text-slate-500">
+                <th class="py-2 pr-3 font-semibold whitespace-nowrap">조-분반교사명</th>
+                <th class="py-2 pr-3 font-semibold text-right whitespace-nowrap">총금액</th>
+                <th class="py-2 pr-3 font-semibold text-center whitespace-nowrap">영수증</th>
+                <th class="py-2 pr-3 font-semibold whitespace-nowrap">은행-계좌번호</th>
+                <th class="py-2 text-right font-semibold w-14">삭제</th>
+              </tr>
+            </thead>
+            <tbody id="receipt-table-body" class="divide-y divide-slate-100"></tbody>
+            <tfoot>
+              <tr class="border-t-2 border-slate-200 bg-slate-50/80 font-bold text-slate-900">
+                <td class="py-2.5 pl-2 text-xs sm:text-sm">합계</td>
+                <td id="receipt-total-foot" class="py-2.5 pr-3 text-right text-emerald-700 whitespace-nowrap">0원</td>
+                <td colspan="3"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Nav (6 compact tabs) -->
+  <nav aria-label="모바일 하단 메뉴" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200">
+    <div class="grid grid-cols-7 max-w-lg mx-auto px-0.5 py-1.5">
+      <button data-tab="notices" class="nav-tab-mobile flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-semibold transition">
+        <i data-lucide="megaphone" class="w-4 h-4"></i>
+        <span>공지</span>
+      </button>
+      <button data-tab="seats" class="nav-tab-mobile flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-semibold transition">
+        <i data-lucide="armchair" class="w-4 h-4"></i>
+        <span>좌석배정</span>
+      </button>
+      <button data-tab="parking" class="nav-tab-mobile flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-semibold transition">
+        <i data-lucide="car" class="w-4 h-4"></i>
+        <span>차량등록</span>
+      </button>
+      <button data-tab="bus" class="nav-tab-mobile flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-semibold transition">
+        <i data-lucide="bus" class="w-4 h-4"></i>
+        <span>버스신청</span>
+      </button>
+      <button data-tab="busAssign" class="nav-tab-mobile flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-semibold transition">
+        <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+        <span>버스배정</span>
+      </button>
+      <button data-tab="dining" class="nav-tab-mobile flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-semibold transition">
+        <i data-lucide="utensils" class="w-4 h-4"></i>
+        <span>식당</span>
+      </button>
+      <button data-tab="receipts" class="nav-tab-mobile flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-semibold transition">
+        <i data-lucide="receipt" class="w-4 h-4"></i>
+        <span>영수증</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal: Add Notice -->
+  <div id="modal-notice" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-xl border border-slate-200">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">공지사항 추가</h3>
+        <button id="btn-close-notice-modal" type="button" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="notice-add-form" class="space-y-3">
+        <div>
+          <label for="new-notice-title" class="block text-xs font-semibold text-slate-700 mb-1">제목 *</label>
+          <input id="new-notice-title" type="text" required placeholder="공지 제목" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label for="new-notice-body" class="block text-xs font-semibold text-slate-700 mb-1">내용 *</label>
+          <textarea id="new-notice-body" rows="3" required placeholder="전달할 내용을 입력하세요" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-indigo-500"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="btn-cancel-notice-modal" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">취소</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-bold text-white">등록</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add Bus Assignment Notice -->
+  <div id="modal-assign" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md p-5 space-y-4 shadow-xl border border-slate-200">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">버스배정표 공지 작성</h3>
+        <button id="btn-close-assign-modal" type="button" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="assign-add-form" class="space-y-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="new-assign-bus" class="block text-xs font-semibold text-slate-700 mb-1">호차 / 제목 *</label>
+            <input id="new-assign-bus" type="text" required placeholder="예: 1호차 (45인승)" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label for="new-assign-time" class="block text-xs font-semibold text-slate-700 mb-1">출발 시간·장소 *</label>
+            <input id="new-assign-time" type="text" required placeholder="예: 13:00 본관 앞" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+        <div>
+          <label for="new-assign-members" class="block text-xs font-semibold text-slate-700 mb-1">배정 조 및 탑승자 명단 *</label>
+          <textarea id="new-assign-members" rows="4" required placeholder="예:&#10;• 1조 (김선생 외 5명)&#10;• 2조 (이선생 외 5명)" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-indigo-500"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="btn-cancel-assign-modal" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">취소</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-bold text-white">공지 등록</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Receipt Image Viewer -->
+  <div id="modal-receipt-view" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md p-4 space-y-3 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between gap-2">
+        <h3 id="receipt-modal-title" class="text-sm font-bold text-slate-900">영수증 사진</h3>
+        <button id="btn-close-receipt-modal" type="button" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="max-h-[70vh] overflow-auto rounded-xl bg-slate-100 flex items-center justify-center">
+        <img id="receipt-modal-img" src="" alt="영수증 상세" class="max-w-full h-auto rounded-lg" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <script>
+    (function () {
+      // ==========================================================
+      // [설정] 구글 Apps Script 웹 앱 URL을 아래 작은따옴표 안에 붙여넣으세요
+      // ==========================================================
+      const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzgvK-b9PpUM7UkrVDgI73c8gfh6mW7kE3GiXBitZbgSof4giu2gyl86GrLTgcKmIDm/exec';
+      const STORAGE_KEY = 'sebitna_camp_sheets_v1';
+
+      function isSheetConnected() {
+        return typeof SCRIPT_URL === 'string' && SCRIPT_URL.startsWith('https://script.google.com/');
+      }
+
+      const DEFAULT_STATE = {
+        activeTab: 'notices',
+        selectedGroup: '전체',
+        studentQuery: '',
+        seatRows: [{"row": "A", "count": 0, "seats": [{"col": 1, "label": "A1", "group": "", "member": ""}, {"col": 2, "label": "A2", "group": "", "member": ""}, {"col": 3, "label": "A3", "group": "", "member": ""}, {"col": 4, "label": "A4", "group": "", "member": ""}, {"col": 5, "label": "A5", "group": "", "member": ""}, {"col": 6, "label": "A6", "group": "", "member": ""}, {"col": 7, "label": "A7", "group": "", "member": ""}, {"col": 8, "label": "A8", "group": "", "member": ""}, {"col": 9, "label": "A9", "group": "", "member": ""}, {"col": 10, "label": "A10", "group": "", "member": ""}, {"col": 11, "label": "A11", "group": "", "member": ""}, {"col": 12, "label": "A12", "group": "", "member": ""}, {"col": 13, "missing": true}, {"col": 14, "missing": true}, {"col": 15, "label": "◤ A15", "group": "", "member": ""}, {"col": 16, "label": "◤ A16", "group": "", "member": ""}, {"col": 17, "label": "A17", "group": "", "member": ""}, {"col": 18, "label": "A18", "group": "", "member": ""}, {"col": 19, "label": "A19", "group": "", "member": ""}, {"col": 20, "label": "A20", "group": "", "member": ""}]}, {"row": "B", "count": 4, "seats": [{"col": 1, "label": "B1", "group": "", "member": ""}, {"col": 2, "label": "B2", "group": "", "member": ""}, {"col": 3, "label": "B3", "group": "", "member": ""}, {"col": 4, "label": "B4", "group": "스태프", "member": "스태프"}, {"col": 5, "label": "B5", "group": "스태프", "member": "스태프"}, {"col": 6, "label": "B6", "group": "", "member": ""}, {"col": 7, "label": "B7", "group": "", "member": ""}, {"col": 8, "label": "B8", "group": "", "member": ""}, {"col": 9, "label": "B9", "group": "", "member": ""}, {"col": 10, "label": "B10", "group": "", "member": ""}, {"col": 11, "label": "B11", "group": "", "member": ""}, {"col": 12, "label": "B12", "group": "", "member": ""}, {"col": 13, "label": "B13", "group": "", "member": ""}, {"col": 14, "label": "B14", "group": "", "member": ""}, {"col": 15, "label": "B15", "group": "", "member": ""}, {"col": 16, "label": "B16", "group": "스태프", "member": "스태프"}, {"col": 17, "label": "B17", "group": "스태프", "member": "스태프"}, {"col": 18, "label": "B18", "group": "", "member": ""}, {"col": 19, "label": "B19", "group": "", "member": ""}, {"col": 20, "label": "B20", "group": "", "member": ""}]}, {"row": "C", "count": 19, "seats": [{"col": 1, "label": "C1", "group": "", "member": ""}, {"col": 2, "label": "C2", "group": "2조", "member": "강영-5"}, {"col": 3, "label": "C3", "group": "2조", "member": "강영-6"}, {"col": 4, "label": "C4", "group": "2조", "member": "강영-7"}, {"col": 5, "label": "C5", "group": "1조", "member": "김혜-1"}, {"col": 6, "label": "C6", "group": "1조", "member": "김혜-2"}, {"col": 7, "label": "C7", "group": "1조", "member": "김혜-3"}, {"col": 8, "label": "C8", "group": "1조", "member": "김혜-4"}, {"col": 9, "label": "C9", "group": "1조", "member": "김혜-5"}, {"col": 10, "label": "C10", "group": "1조", "member": "김혜-6"}, {"col": 11, "label": "C11", "group": "3조", "member": "이미-1"}, {"col": 12, "label": "C12", "group": "3조", "member": "이미-2"}, {"col": 13, "label": "C13", "group": "3조", "member": "이미-3"}, {"col": 14, "label": "C14", "group": "3조", "member": "이미-4"}, {"col": 15, "label": "C15", "group": "3조", "member": "이미-5"}, {"col": 16, "label": "C16", "group": "3조", "member": "이미-6"}, {"col": 17, "label": "C17", "group": "4조", "member": "민지-1"}, {"col": 18, "label": "C18", "group": "4조", "member": "민지-2"}, {"col": 19, "label": "C19", "group": "4조", "member": "민지-3"}, {"col": 20, "label": "C20", "group": "4조", "member": "민지-4"}]}, {"row": "D", "count": 20, "seats": [{"col": 1, "label": "D1", "group": "2조", "member": "강영-1"}, {"col": 2, "label": "D2", "group": "2조", "member": "강영-2"}, {"col": 3, "label": "D3", "group": "2조", "member": "강영-3"}, {"col": 4, "label": "D4", "group": "2조", "member": "강영-4"}, {"col": 5, "label": "D5", "group": "5조", "member": "신종-5"}, {"col": 6, "label": "D6", "group": "5조", "member": "신종-6"}, {"col": 7, "label": "D7", "group": "5조", "member": "신종-7"}, {"col": 8, "label": "D8", "group": "5조", "member": "신종-8"}, {"col": 9, "label": "D9", "group": "6조", "member": "김한-4"}, {"col": 10, "label": "D10", "group": "6조", "member": "김한-5"}, {"col": 11, "label": "D11", "group": "6조", "member": "김한-6"}, {"col": 12, "label": "D12", "group": "8조", "member": "옥승-1"}, {"col": 13, "label": "D13", "group": "8조", "member": "옥승-2"}, {"col": 14, "label": "D14", "group": "8조", "member": "옥승-3"}, {"col": 15, "label": "D15", "group": "8조", "member": "옥승-4"}, {"col": 16, "label": "D16", "group": "8조", "member": "옥승-5"}, {"col": 17, "label": "D17", "group": "4조", "member": "민지-5"}, {"col": 18, "label": "D18", "group": "4조", "member": "민지-6"}, {"col": 19, "label": "D19", "group": "4조", "member": "민지-7"}, {"col": 20, "label": "D20", "group": "4조", "member": "민지-8"}]}, {"row": "E", "count": 20, "seats": [{"col": 1, "label": "E1", "group": "13조", "member": "양연-5"}, {"col": 2, "label": "E2", "group": "13조", "member": "양연-6"}, {"col": 3, "label": "E3", "group": "13조", "member": "양연-7"}, {"col": 4, "label": "E4", "group": "13조", "member": "양연-8"}, {"col": 5, "label": "E5", "group": "5조", "member": "신종-1"}, {"col": 6, "label": "E6", "group": "5조", "member": "신종-2"}, {"col": 7, "label": "E7", "group": "5조", "member": "신종-3"}, {"col": 8, "label": "E8", "group": "5조", "member": "신종-4"}, {"col": 9, "label": "E9", "group": "6조", "member": "김한-1"}, {"col": 10, "label": "E10", "group": "6조", "member": "김한-2"}, {"col": 11, "label": "E11", "group": "6조", "member": "김한-3"}, {"col": 12, "label": "E12", "group": "11조", "member": "김보-3"}, {"col": 13, "label": "E13", "group": "11조", "member": "김보-4"}, {"col": 14, "label": "E14", "group": "11조", "member": "김보-5"}, {"col": 15, "label": "E15", "group": "11조", "member": "김보-6"}, {"col": 16, "label": "E16", "group": "11조", "member": "김보-7"}, {"col": 17, "label": "E17", "group": "7조", "member": "김경-1"}, {"col": 18, "label": "E18", "group": "7조", "member": "김경-2"}, {"col": 19, "label": "E19", "group": "7조", "member": "김경-3"}, {"col": 20, "label": "E20", "group": "7조", "member": "김경-4"}]}, {"row": "F", "count": 20, "seats": [{"col": 1, "label": "F1", "group": "13조", "member": "양연-1"}, {"col": 2, "label": "F2", "group": "13조", "member": "양연-2"}, {"col": 3, "label": "F3", "group": "13조", "member": "양연-3"}, {"col": 4, "label": "F4", "group": "13조", "member": "양연-4"}, {"col": 5, "label": "F5", "group": "12조", "member": "정충-4"}, {"col": 6, "label": "F6", "group": "12조", "member": "정충-5"}, {"col": 7, "label": "F7", "group": "12조", "member": "정충-6"}, {"col": 8, "label": "F8", "group": "12조", "member": "정충-7"}, {"col": 9, "label": "F9", "group": "12조", "member": "정충-8"}, {"col": 10, "label": "F10", "group": "12조", "member": "정충-9"}, {"col": 11, "label": "F13", "group": "9조", "member": "서정-1"}, {"col": 12, "label": "F14", "group": "9조", "member": "서정-2"}, {"col": 13, "label": "F15", "group": "9조", "member": "서정-3"}, {"col": 14, "label": "F16", "group": "9조", "member": "서정-4"}, {"col": 15, "label": "F11", "group": "11조", "member": "김보-1"}, {"col": 16, "label": "F12", "group": "11조", "member": "김보-2"}, {"col": 17, "label": "F17", "group": "14조", "member": "박세-5"}, {"col": 18, "label": "F18", "group": "14조", "member": "박세-6"}, {"col": 19, "label": "F19", "group": "14조", "member": "박세-7"}, {"col": 20, "label": "F20", "group": "14조", "member": "박세-8"}]}, {"row": "G", "count": 19, "seats": [{"col": 1, "label": "F17", "group": "10조", "member": "엄예-4"}, {"col": 2, "label": "F18", "group": "10조", "member": "엄예-5"}, {"col": 3, "label": "F19", "group": "10조", "member": "엄예-6"}, {"col": 4, "label": "F20", "group": "10조", "member": "엄예-7"}, {"col": 5, "label": "G5", "group": "12조", "member": "정충-1"}, {"col": 6, "label": "G6", "group": "12조", "member": "정충-2"}, {"col": 7, "label": "G7", "group": "12조", "member": "정충-3"}, {"col": 8, "label": "G8", "group": "18조", "member": "함옥-6"}, {"col": 9, "label": "G9", "group": "18조", "member": "함옥-7"}, {"col": 10, "label": "G10", "group": "18조", "member": "함옥-8"}, {"col": 11, "label": "G11", "group": "18조", "member": "함옥-9"}, {"col": 12, "label": "G12", "group": "18조", "member": "함옥-10"}, {"col": 13, "label": "G13", "group": "15조", "member": "황창-5"}, {"col": 14, "label": "G14", "group": "15조", "member": "황창-6"}, {"col": 15, "label": "G15", "group": "15조", "member": "황창-7"}, {"col": 16, "label": "G16", "group": "", "member": ""}, {"col": 17, "label": "G17", "group": "14조", "member": "박세-1"}, {"col": 18, "label": "G18", "group": "14조", "member": "박세-2"}, {"col": 19, "label": "G19", "group": "14조", "member": "박세-3"}, {"col": 20, "label": "G20", "group": "14조", "member": "박세-4"}]}, {"row": "H", "count": 20, "seats": [{"col": 1, "label": "G17", "group": "10조", "member": "엄예-1"}, {"col": 2, "label": "G18", "group": "10조", "member": "엄예-2"}, {"col": 3, "label": "G19", "group": "10조", "member": "엄예-3"}, {"col": 4, "label": "I5", "group": "21조", "member": "서수-9"}, {"col": 5, "label": "H5", "group": "17조", "member": "고혜-4"}, {"col": 6, "label": "H6", "group": "17조", "member": "고혜-5"}, {"col": 7, "label": "H7", "group": "17조", "member": "고혜-6"}, {"col": 8, "label": "H8", "group": "18조", "member": "함옥-1"}, {"col": 9, "label": "H9", "group": "18조", "member": "함옥-2"}, {"col": 10, "label": "H10", "group": "18조", "member": "함옥-3"}, {"col": 11, "label": "H11", "group": "18조", "member": "함옥-4"}, {"col": 12, "label": "H12", "group": "18조", "member": "함옥-5"}, {"col": 13, "label": "H13", "group": "15조", "member": "황창-1"}, {"col": 14, "label": "H14", "group": "15조", "member": "황창-2"}, {"col": 15, "label": "H15", "group": "15조", "member": "황창-3"}, {"col": 16, "label": "H16", "group": "15조", "member": "황창-4"}, {"col": 17, "label": "H17", "group": "16조", "member": "김태-5"}, {"col": 18, "label": "H18", "group": "16조", "member": "김태-6"}, {"col": 19, "label": "H19", "group": "16조", "member": "김태-7"}, {"col": 20, "label": "H20", "group": "16조", "member": "김태-8"}]}, {"row": "I", "count": 20, "seats": [{"col": 1, "label": "I1", "group": "21조", "member": "서수-5"}, {"col": 2, "label": "I2", "group": "21조", "member": "서수-6"}, {"col": 3, "label": "I3", "group": "21조", "member": "서수-7"}, {"col": 4, "label": "I4", "group": "21조", "member": "서수-8"}, {"col": 5, "label": "I5", "group": "17조", "member": "고혜-1"}, {"col": 6, "label": "I6", "group": "17조", "member": "고혜-2"}, {"col": 7, "label": "I7", "group": "17조", "member": "고혜-3"}, {"col": 8, "label": "I8", "group": "20조", "member": "김은-5"}, {"col": 9, "label": "I9", "group": "20조", "member": "김은-6"}, {"col": 10, "label": "I10", "group": "20조", "member": "김은-7"}, {"col": 11, "label": "I11", "group": "20조", "member": "김은-8"}, {"col": 12, "label": "I12", "group": "20조", "member": "김은-9"}, {"col": 13, "label": "I13", "group": "19조", "member": "최권-6"}, {"col": 14, "label": "I14", "group": "19조", "member": "최권-7"}, {"col": 15, "label": "I15", "group": "19조", "member": "최권-8"}, {"col": 16, "label": "I16", "group": "19조", "member": "최권-9"}, {"col": 17, "label": "I17", "group": "16조", "member": "김태-1"}, {"col": 18, "label": "I18", "group": "16조", "member": "김태-2"}, {"col": 19, "label": "I19", "group": "16조", "member": "김태-3"}, {"col": 20, "label": "I20", "group": "16조", "member": "김태-4"}]}, {"row": "J", "count": 20, "seats": [{"col": 1, "label": "J1", "group": "21조", "member": "서수-1"}, {"col": 2, "label": "J2", "group": "21조", "member": "서수-2"}, {"col": 3, "label": "J3", "group": "21조", "member": "서수-3"}, {"col": 4, "label": "J4", "group": "21조", "member": "서수-4"}, {"col": 5, "label": "J5", "group": "23조", "member": "황미-1"}, {"col": 6, "label": "J6", "group": "23조", "member": "황미-2"}, {"col": 7, "label": "J7", "group": "23조", "member": "황미-3"}, {"col": 8, "label": "J8", "group": "20조", "member": "김은-1"}, {"col": 9, "label": "J9", "group": "20조", "member": "김은-2"}, {"col": 10, "label": "J10", "group": "20조", "member": "김은-3"}, {"col": 11, "label": "J11", "group": "20조", "member": "김은-5"}, {"col": 12, "label": "J12", "group": "19조", "member": "최권-1"}, {"col": 13, "label": "J13", "group": "19조", "member": "최권-2"}, {"col": 14, "label": "J14", "group": "19조", "member": "최권-3"}, {"col": 15, "label": "J15", "group": "19조", "member": "최권-4"}, {"col": 16, "label": "J16", "group": "19조", "member": "최권-5"}, {"col": 17, "label": "J17", "group": "22조", "member": "방극-1"}, {"col": 18, "label": "J18", "group": "22조", "member": "방극-2"}, {"col": 19, "label": "J19", "group": "22조", "member": "방극-3"}, {"col": 20, "label": "J20", "group": "22조", "member": "방극-4"}]}, {"row": "K", "count": 20, "seats": [{"col": 1, "label": "K1", "group": "28조", "member": "최선-5"}, {"col": 2, "label": "K2", "group": "28조", "member": "최선-6"}, {"col": 3, "label": "K3", "group": "28조", "member": "최선-7"}, {"col": 4, "label": "K4", "group": "28조", "member": "최선-8"}, {"col": 5, "label": "K5", "group": "25조", "member": "박지-6"}, {"col": 6, "label": "K6", "group": "25조", "member": "박지-7"}, {"col": 7, "label": "K7", "group": "25조", "member": "박지-8"}, {"col": 8, "label": "K8", "group": "25조", "member": "박지-9"}, {"col": 9, "label": "K9", "group": "25조", "member": "박지-10"}, {"col": 10, "label": "L10", "group": "24조", "member": "전인-1"}, {"col": 11, "label": "K11", "group": "24조", "member": "전인-2"}, {"col": 12, "label": "K12", "group": "24조", "member": "전인-3"}, {"col": 13, "label": "K13", "group": "24조", "member": "전인-4"}, {"col": 14, "label": "K14", "group": "24조", "member": "전인-5"}, {"col": 15, "label": "K15", "group": "24조", "member": "전인-6"}, {"col": 16, "label": "K16", "group": "24조", "member": "전인-7"}, {"col": 17, "label": "K17", "group": "26조", "member": "김경-5"}, {"col": 18, "label": "K18", "group": "26조", "member": "김경-6"}, {"col": 19, "label": "K19", "group": "26조", "member": "김경-7"}, {"col": 20, "label": "K20", "group": "22조", "member": "방극-5"}]}, {"row": "L", "count": 17, "seats": [{"col": 1, "label": "L1", "group": "28조", "member": "최선-1"}, {"col": 2, "label": "L2", "group": "28조", "member": "최선-2"}, {"col": 3, "label": "L3", "group": "28조", "member": "최선-3"}, {"col": 4, "label": "L4", "group": "28조", "member": "최선-4"}, {"col": 5, "label": "L5", "group": "25조", "member": "박지-1"}, {"col": 6, "label": "L6", "group": "25조", "member": "박지-2"}, {"col": 7, "label": "L7", "group": "25조", "member": "박지-3"}, {"col": 8, "label": "L8", "group": "25조", "member": "박지-4"}, {"col": 9, "label": "L9", "group": "25조", "member": "박지-5"}, {"col": 10, "missing": true}, {"col": 11, "missing": true}, {"col": 12, "label": "L12", "group": "27조", "member": "김동-1"}, {"col": 13, "label": "L13", "group": "27조", "member": "김동-2"}, {"col": 14, "label": "L14", "group": "27조", "member": "김동-3"}, {"col": 15, "label": "L15", "group": "27조", "member": "김동-4"}, {"col": 16, "label": "L16", "group": "", "member": ""}, {"col": 17, "label": "L17", "group": "26조", "member": "김경-1"}, {"col": 18, "label": "L18", "group": "26조", "member": "김경-2"}, {"col": 19, "label": "L19", "group": "26조", "member": "김경-3"}, {"col": 20, "label": "L20", "group": "26조", "member": "김경-4"}]}],
+        cars: [],
+        notices: [
+          {
+            id: 1,
+            pinned: true,
+            badge: '일정 안내',
+            tone: 'rose',
+            title: '영화관람 일정 안내',
+            date: '2027.01.09',
+            body: '• 언제 : 2027. 1. 9.(토) 오전 10시 (9시 40분 출석체크)\n• 어디서 : 엔타 메가박스 2층\n• 어떤 영화 : 부활 - 그 사랑\n• 갈 때 : 각자 부모님 차를 타고 영화관으로\n• 올 때 : 분반선생님 차나 버스를 타고 캠프장소로'
+          },
+          {
+            id: 2,
+            pinned: true,
+            badge: '관람 전',
+            tone: 'sky',
+            title: '영화를 보기 전에',
+            date: '2027.01.09',
+            body: '• 내 자리 기억하기 : 분반선생님이 알려주시는 자리를 잘 기억해요.\n• 간식을 사려는 사람은 9시 30분 전에 도착해서 미리 구입해요. (당일은 사람들이 많아서 팝콘·음료를 사기 어려워요)\n• 일찍 출발해서 9시 40분까지는 엔타 2층 영화관 매표소 앞에 도착해서 분반선생님을 만나요.'
+          },
+          {
+            id: 3,
+            pinned: false,
+            badge: '도착 후',
+            tone: 'emerald',
+            title: '영화관에 도착하면',
+            date: '2027.01.09',
+            body: '• 부모님에게 2층 영화관까지 데려다 달라고 합니다. 혼자 찾아갈 수 있는 사람은 지하주차장이나 1층에서 스텝선생님의 안내를 따라요.\n• 영화관 2층 입구에서 조용히 분반선생님을 찾아요.\n• 입장 전에는 조용히 말하고 한곳에 모여 있어요.\n• 상영 중에 자주 드나들지 않도록 화장실은 미리 다녀와요.\n• 내 자리를 기억해서 들어가요. (좌석표는 분반선생님께 별도 안내)'
+          },
+          {
+            id: 4,
+            pinned: false,
+            badge: '관람 중',
+            tone: 'violet',
+            title: '영화를 보는 동안',
+            date: '2027.01.09',
+            body: '• 조용히 앉아서 관람해요.\n• 옆·앞뒤 친구와는 꼭 필요한 말만 소곤소곤\n• 휴대폰은 주머니나 가방 속에 쏙!\n• 발로 앞자리 의자를 차지 않아요.\n• 화장실에 오래 있거나, 오가며 친구와 말하지 않아요.'
+          },
+          {
+            id: 5,
+            pinned: false,
+            badge: '관람 후',
+            tone: 'amber',
+            title: '영화를 보고 나서',
+            date: '2027.01.09',
+            body: '• 앞자리 친구들에게 먼저 양보하고, 앉은 순서대로 나가요.\n• 분반선생님을 따라서 점심 식사 장소로 이동해요.\n• 점심 먹는 동안 영화내용이나 소감에 대해 서로 이야기나눠요.'
+          }
+        ],
+        busApplications: [],
+        receipts: [],
+        busAssignments: [
+          {
+            id: 'as1',
+            busTitle: '1호차 (45인승 · 차량번호 70바 1201)',
+            departInfo: '13:10 탑승 (13:00까지 집결)',
+            members: '• 1조 (김선생 외 학생 5명 · 총 6명)\n• 2조 (이선생 외 학생 5명 · 총 6명)\n* 출발 5분 전까지 탑승 완료해 주세요.',
+            updatedAt: '2026.12.15'
+          },
+          {
+            id: 'as2',
+            busTitle: '2호차 (25인승 · 차량번호 70바 1202)',
+            departInfo: '13:10 탑승 (13:00까지 집결)',
+            members: '• 3조 (박선생 외 학생 5명 · 총 6명)\n• 지원 스태프 2명\n* 간식 박스는 2호차 짐칸에 적재합니다.',
+            updatedAt: '2026.12.15'
+          }
+        ],
+        restaurants: [
+          {
+            id: 'r1',
+            name: '본죽',
+            signature: '전복죽',
+            signaturePrice: '13,000원',
+            accent: 'border-t-amber-800',
+            badgeCls: 'bg-amber-50 text-amber-900',
+            menus: [
+              { name: '전복죽', price: '13,000원' },
+              { name: '쇠고기버섯죽', price: '11,000원' },
+              { name: '새우죽', price: '9,500~10,500원' },
+              { name: '야채죽', price: '약 10,000원' },
+              { name: '동지팥죽', price: '10,000원' },
+              { name: '본나물비빔밥', price: '9,000~10,000원' }
+            ],
+            note: '※ 2026년 12월 온라인 가격표 (매장별 상이)'
+          },
+          {
+            id: 'r2',
+            name: '마구로강',
+            signature: '모듬초밥',
+            signaturePrice: '13,000원',
+            accent: 'border-t-sky-800',
+            badgeCls: 'bg-sky-50 text-sky-900',
+            menus: [
+              { name: '모듬초밥', price: '13,000원' },
+              { name: '연어초밥', price: '13,000원' },
+              { name: '참치초밥', price: '13,000원' },
+              { name: '생새우초밥', price: '11,000원' },
+              { name: '해물우동', price: '7,000원' },
+              { name: '오뎅탕', price: '15,000원' }
+            ],
+            note: '※ 식신 등록가 (약 4~5년 전, 인상 가능성 큼)'
+          },
+          {
+            id: 'r3',
+            name: '미사옥',
+            signature: '맑은곰탕',
+            signaturePrice: '11,000원',
+            accent: 'border-t-stone-600',
+            badgeCls: 'bg-stone-100 text-stone-800',
+            menus: [
+              { name: '맑은곰탕', price: '11,000원' },
+              { name: '곰탕면', price: '11,000원' },
+              { name: '양곰탕', price: '13,000원' },
+              { name: '양곰탕면', price: '13,000원' },
+              { name: '스지곰탕', price: '15,000원' }
+            ],
+            note: '※ 하남 지점 가격 참고 (춘천 엔타점 확인 필요)'
+          },
+          {
+            id: 'r4',
+            name: '굿손',
+            signature: '소고기 쌀국수',
+            signaturePrice: '12,000원',
+            accent: 'border-t-emerald-700',
+            badgeCls: 'bg-emerald-50 text-emerald-900',
+            menus: [
+              { name: '소고기 쌀국수', price: '12,000원' },
+              { name: '분짜', price: '12,000원' },
+              { name: '분보남보', price: '12,000원' },
+              { name: '껌승', price: '13,000원' },
+              { name: '새우반미', price: '11,000원' },
+              { name: '반미', price: '9,000원' }
+            ],
+            note: '※ 다이닝코드 춘천엔타점 등록가 (등록 시점 미상)'
+          },
+          {
+            id: 'r5',
+            name: '선비칼국수',
+            signature: '옛날칼국수',
+            signaturePrice: '9,500원',
+            accent: 'border-t-rose-800',
+            badgeCls: 'bg-rose-50 text-rose-900',
+            menus: [
+              { name: '옛날칼국수', price: '9,500원' },
+              { name: '장칼국수', price: '11,000원' },
+              { name: '바지락칼국수', price: '11,000원' },
+              { name: '들깨칼국수', price: '11,000원' },
+              { name: '김치칼국수', price: '11,000원' },
+              { name: '선비만두', price: '6,000원' }
+            ],
+            note: '※ 수원 영통 지점 가격 참고 (춘천 엔타점 확인 필요)'
+          },
+          {
+            id: 'r6',
+            name: '쭈꾸박스',
+            signature: '쭈꾸미덮밥',
+            signaturePrice: '매장 확인',
+            accent: 'border-t-red-600',
+            badgeCls: 'bg-red-50 text-red-800',
+            menus: [
+              { name: '쭈꾸미덮밥 (대표 예상)', price: '10,500원' },
+              { name: '세트 (2인 이상) 쭈꾸미, 제육세트', price: '14,000원~15,000원' }
+            ],
+            note: '※ 메뉴·가격 자료를 찾지 못함'
+          },
+          {
+            id: 'r7',
+            name: '노브랜드버거',
+            signature: 'NBB 시그니처',
+            signaturePrice: '8,100원',
+            accent: 'border-t-amber-500',
+            badgeCls: 'bg-amber-50 text-amber-800',
+            menus: [
+              { name: 'NBB 시그니처 세트', price: '8,100원' },
+              { name: 'NBB 시그니처 단품', price: '5,800원' },
+              { name: '메가바이트 세트', price: '8,400원' },
+              { name: '코울슬로치킨 세트', price: '8,300원' },
+              { name: '그릴드불고기 세트', price: '6,400원' }
+            ],
+            note: '※ 2025~26년 온라인 가격표 (매장별 확인)'
+          }
+        ]
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(DEFAULT_STATE);
+          return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+        } catch (e) {
+          return structuredClone(DEFAULT_STATE);
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+
+            cars: state.cars,
+            notices: state.notices,
+            busApplications: state.busApplications,
+            busAssignments: state.busAssignments,
+            receipts: state.receipts
+          }));
+        } catch (e) {
+          // ignore storage errors
+        }
+      }
+
+      const BASE_NOTICES = structuredClone(DEFAULT_STATE.notices);
+
+      function applyRemoteState(remote) {
+        if (!remote) return;
+        if (Array.isArray(remote.cars)) state.cars = remote.cars;
+        if (Array.isArray(remote.busApplications)) state.busApplications = remote.busApplications;
+        if (Array.isArray(remote.busAssignments)) state.busAssignments = remote.busAssignments;
+        if (Array.isArray(remote.receipts)) state.receipts = remote.receipts;
+        if (Array.isArray(remote.extraNotices)) {
+          state.notices = [...remote.extraNotices, ...BASE_NOTICES];
+        }
+        saveState();
+        renderActive();
+      }
+
+      function setSyncPill(status, label) {
+        const pill = document.getElementById('header-sync-pill');
+        if (!pill) return;
+        const dot = status === 'ok' ? 'bg-emerald-500' : status === 'err' ? 'bg-rose-500' : 'bg-amber-400';
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${dot}"></span>${label}`;
+      }
+
+      async function syncFromSheet(silent = true) {
+        if (!isSheetConnected()) {
+          setSyncPill('warn', '로컬 모드');
+          return;
+        }
+        try {
+          const res = await fetch(SCRIPT_URL, { method: 'GET' });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || '시트 불러오기 실패');
+          applyRemoteState(data.state);
+          setSyncPill('ok', '시트 연동됨');
+        } catch (err) {
+          setSyncPill('err', '연결 오류');
+          if (!silent) showToast(err.message || '구글 시트 연결에 실패했습니다.', 'error');
+        }
+      }
+
+      async function postToSheet(action, payload) {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action, ...payload })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || '저장에 실패했습니다.');
+        applyRemoteState(data.state);
+        setSyncPill('ok', '시트 연동됨');
+        return data;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const styles = {
+          success: 'bg-emerald-600 text-white',
+          error: 'bg-rose-600 text-white',
+          info: 'bg-slate-900 text-white'
+        };
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto px-3.5 py-2.5 rounded-xl shadow-lg text-xs font-semibold transition-all duration-200 ${styles[type] || styles.info}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          setTimeout(() => el.remove(), 220);
+        }, 2200);
+      }
+
+      function copyToClipboard(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg, 'success')).catch(() => fallbackCopy(text, successMsg));
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg, 'success');
+        } catch (e) {
+          showToast('복사에 실패했습니다.', 'error');
+        }
+        ta.remove();
+      }
+
+      function getBusTotalHeadcount() {
+        return state.busApplications.reduce((sum, item) => sum + (Number(item.count) || 0), 0);
+      }
+
+      function getAssignedSeatsFlat() {
+        const list = [];
+        state.seatRows.forEach((r) => {
+          r.seats.forEach((st) => {
+            if (!st.missing && st.group) list.push({ row: r.row, ...st });
+          });
+        });
+        return list;
+      }
+
+      function updateHeader() {
+        document.getElementById('header-seat-pill').textContent = `배정 ${getAssignedSeatsFlat().length}명`;
+        document.getElementById('header-car-pill').textContent = `차량 ${state.cars.length}대`;
+        document.getElementById('header-bus-pill').textContent = `버스 ${getBusTotalHeadcount()}명`;
+      }
+
+      function switchTab(tab) {
+        state.activeTab = tab;
+        ['seats', 'parking', 'notices', 'bus', 'busAssign', 'dining', 'receipts'].forEach((t) => {
+          document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tab);
+        });
+
+        document.querySelectorAll('.nav-tab-desktop').forEach((btn) => {
+          const active = btn.dataset.tab === tab;
+          btn.className = active
+            ? 'nav-tab-desktop flex-1 inline-flex items-center justify-center gap-1 px-2 py-2 rounded-lg text-xs lg:text-sm font-bold bg-indigo-600 text-white shadow-xs whitespace-nowrap transition'
+            : 'nav-tab-desktop flex-1 inline-flex items-center justify-center gap-1 px-2 py-2 rounded-lg text-xs lg:text-sm font-semibold text-slate-600 hover:bg-slate-200/70 whitespace-nowrap transition';
+        });
+
+        document.querySelectorAll('.nav-tab-mobile').forEach((btn) => {
+          const active = btn.dataset.tab === tab;
+          btn.className = active
+            ? 'nav-tab-mobile flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-bold text-indigo-600 bg-indigo-50 transition'
+            : 'nav-tab-mobile flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-medium text-slate-500 transition';
+        });
+
+        renderActive();
+      }
+
+      function renderActive() {
+        updateHeader();
+        if (state.activeTab === 'seats') renderSeats();
+        else if (state.activeTab === 'parking') renderCars();
+        else if (state.activeTab === 'notices') renderNotices();
+        else if (state.activeTab === 'bus') renderBusApps();
+        else if (state.activeTab === 'busAssign') renderBusAssignments();
+        else if (state.activeTab === 'dining') renderDining();
+        else if (state.activeTab === 'receipts') renderReceipts();
+        lucide.createIcons();
+      }
+
+      // =========================
+      // TAB 2: 좌석배정표 (춘천 엔타점 메가박스 1관)
+      // =========================
+      const GROUP_PALETTE = [
+        'bg-indigo-50 border-indigo-300 text-indigo-950',
+        'bg-sky-50 border-sky-300 text-sky-950',
+        'bg-emerald-50 border-emerald-300 text-emerald-950',
+        'bg-amber-50 border-amber-300 text-amber-950',
+        'bg-rose-50 border-rose-300 text-rose-950',
+        'bg-violet-50 border-violet-300 text-violet-950',
+        'bg-teal-50 border-teal-300 text-teal-950',
+        'bg-orange-50 border-orange-300 text-orange-950'
+      ];
+
+      function getGroupStyle(group) {
+        if (group === '스태프') return 'bg-slate-800 border-slate-900 text-white';
+        const m = String(group).match(/^(\d+)조$/);
+        if (!m) return 'bg-slate-100 border-slate-300 text-slate-900';
+        return GROUP_PALETTE[(parseInt(m[1], 10) - 1) % GROUP_PALETTE.length];
+      }
+
+      function buildGroupSummaries() {
+        const flat = getAssignedSeatsFlat();
+        const map = {};
+        flat.forEach((s) => {
+          if (!map[s.group]) {
+            const teacher = s.member && s.member.includes('-') ? s.member.split('-')[0] : s.member;
+            map[s.group] = { group: s.group, teacher, seats: [] };
+          }
+          map[s.group].seats.push(s);
+        });
+        return Object.values(map).sort((a, b) => {
+          if (a.group === '스태프') return -1;
+          if (b.group === '스태프') return 1;
+          const na = parseInt(a.group, 10) || 999;
+          const nb = parseInt(b.group, 10) || 999;
+          return na - nb;
+        });
+      }
+
+      function renderSeats() {
+        const summaries = buildGroupSummaries();
+        const totalAssigned = getAssignedSeatsFlat().length;
+        document.getElementById('seat-total-assigned').textContent = `${totalAssigned}명`;
+
+        const selectEl = document.getElementById('group-select-filter');
+        const optionsHtml = ['<option value="전체">전체 조 보기 (1조~28조 · 스태프)</option>'].concat(
+          summaries.map((g) => `<option value="${escapeHtml(g.group)}">${escapeHtml(g.group)}${g.teacher && g.teacher !== '스태프' ? ` (${escapeHtml(g.teacher)})` : ''} · ${g.seats.length}명</option>`)
+        ).join('');
+        if (selectEl.innerHTML !== optionsHtml) {
+          selectEl.innerHTML = optionsHtml;
+        }
+        selectEl.value = state.selectedGroup;
+
+        const q = state.studentQuery.trim().toLowerCase();
+        const hasFilter = state.selectedGroup !== '전체' || q.length > 0;
+
+        // Selected group quick banner
+        const bannerEl = document.getElementById('selected-group-banner');
+        if (state.selectedGroup !== '전체') {
+          const found = summaries.find((g) => g.group === state.selectedGroup);
+          if (found) {
+            bannerEl.innerHTML = `
+              <div><strong>${escapeHtml(found.group)}${found.teacher && found.teacher !== '스태프' ? ` (${escapeHtml(found.teacher)})` : ''}</strong> · 총 ${found.seats.length}석</div>
+              <div class="text-xs font-semibold text-indigo-700">${escapeHtml(found.seats.map((x) => x.label).join(', '))}</div>
+            `;
+            bannerEl.classList.remove('hidden');
+          } else {
+            bannerEl.classList.add('hidden');
+          }
+        } else {
+          bannerEl.classList.add('hidden');
+        }
+
+        // Render 20-col theater grid
+        const gridEl = document.getElementById('seat-map-grid');
+        gridEl.innerHTML = state.seatRows.map((rowObj) => {
+          let colsHtml = '';
+          rowObj.seats.forEach((st) => {
+            if (st.col === 5 || st.col === 17) {
+              colsHtml += `<div class="w-4 shrink-0 text-center text-[10px] font-bold text-slate-300 select-none">${rowObj.row}</div>`;
+            }
+            if (st.missing) {
+              colsHtml += `<div class="w-12 h-11 shrink-0"></div>`;
+              return;
+            }
+            if (!st.group) {
+              colsHtml += `
+                <div class="w-12 h-11 rounded-lg bg-slate-50 border border-slate-200/80 flex flex-col items-center justify-center text-[9px] text-slate-300 select-none shrink-0">
+                  <span>${escapeHtml(st.label)}</span>
+                </div>`;
+              return;
+            }
+            const matchesGroup = state.selectedGroup === '전체' || st.group === state.selectedGroup;
+            const hay = `${st.label} ${st.group} ${st.member}`.toLowerCase();
+            const matchesQuery = !q || hay.includes(q);
+            const matched = matchesGroup && matchesQuery;
+            const highlightCls = hasFilter
+              ? (matched ? 'ring-2 ring-indigo-600 shadow-sm z-10' : 'opacity-20')
+              : '';
+            const styleCls = getGroupStyle(st.group);
+            colsHtml += `
+              <button
+                type="button"
+                data-seat-toast="${escapeHtml(st.label)} · ${escapeHtml(st.group)}${st.member && st.member !== '스태프' ? ' ' + escapeHtml(st.member) : ''}"
+                class="seat-cell w-12 h-11 rounded-lg border flex flex-col items-center justify-center px-0.5 shrink-0 ${styleCls} ${highlightCls}"
+                title="${escapeHtml(st.label)} : ${escapeHtml(st.group)} ${escapeHtml(st.member)}"
+              >
+                <span class="text-[9px] leading-none opacity-75">${escapeHtml(st.label)}</span>
+                <span class="text-[10px] font-bold leading-tight truncate max-w-full mt-0.5">${escapeHtml(st.group)}</span>
+                ${st.member && st.member !== '스태프' ? `<span class="text-[9px] leading-none opacity-80 truncate max-w-full">${escapeHtml(st.member)}</span>` : ''}
+              </button>`;
+          });
+
+          return `
+            <div class="flex items-center justify-center gap-1">
+              <span class="w-5 text-xs font-bold text-slate-500 text-center shrink-0">${rowObj.row}</span>
+              <div class="flex items-center gap-1">${colsHtml}</div>
+              <span class="w-8 text-[11px] font-semibold text-slate-400 text-right shrink-0">${rowObj.count > 0 ? rowObj.count + '명' : ''}</span>
+            </div>`;
+        }).join('');
+
+        // Render Group Summary Cards
+        const filteredSummaries = summaries.filter((g) => {
+          if (state.selectedGroup !== '전체' && g.group !== state.selectedGroup) return false;
+          if (!q) return true;
+          const hay = `${g.group} ${g.teacher} ${g.seats.map((x) => x.label + ' ' + x.member).join(' ')}`.toLowerCase();
+          return hay.includes(q);
+        });
+
+        const sumCount = filteredSummaries.reduce((acc, g) => acc + g.seats.length, 0);
+        document.getElementById('group-summary-count').textContent = `표시 ${filteredSummaries.length}개 조 · ${sumCount}명`;
+
+        const listEl = document.getElementById('student-list');
+        if (filteredSummaries.length === 0) {
+          listEl.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-slate-400">일치하는 조 또는 좌석이 없습니다.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = filteredSummaries.map((g) => `
+          <button
+            type="button"
+            data-pick-group="${escapeHtml(g.group)}"
+            class="text-left p-3 rounded-xl border transition hover:border-indigo-400 ${state.selectedGroup === g.group ? 'bg-indigo-50/70 border-indigo-400' : 'bg-slate-50/70 border-slate-200'}"
+          >
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-md border text-[11px] font-bold ${getGroupStyle(g.group)}">${escapeHtml(g.group)}</span>
+                ${g.teacher && g.teacher !== '스태프' ? `<span class="text-xs font-bold text-slate-800">${escapeHtml(g.teacher)}</span>` : ''}
+              </div>
+              <span class="text-xs font-bold text-indigo-700">${g.seats.length}명</span>
+            </div>
+            <div class="text-[11px] text-slate-600 leading-relaxed">${escapeHtml(g.seats.map((x) => x.label).join(', '))}</div>
+          </button>
+        `).join('');
+      }
+
+      // =========================
+      // TAB 2: 차량등록 (비고 제거)
+      // =========================
+      function renderCars() {
+        document.getElementById('car-count-badge').textContent = `${state.cars.length}대`;
+        const tbody = document.getElementById('car-table-body');
+        if (state.cars.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-xs text-slate-400">등록된 차량이 없습니다. 위에서 차량번호와 이름을 등록해 주세요.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = state.cars.map((c, i) => `
+          <tr>
+            <td class="py-2.5 pr-3 text-xs text-slate-400 font-semibold">${i + 1}</td>
+            <td class="py-2.5 pr-3 font-bold text-slate-900 tracking-wide whitespace-nowrap">${escapeHtml(c.plate)}</td>
+            <td class="py-2.5 pr-3 text-slate-700 whitespace-nowrap">${escapeHtml(c.owner)}</td>
+            <td class="py-2.5 text-right">
+              <button type="button" data-delete-car="${c.id}" class="text-xs font-semibold text-rose-500 hover:text-rose-700">삭제</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      // =========================
+      // TAB 3: 공지사항
+      // =========================
+      function renderNotices() {
+        const listEl = document.getElementById('notice-list');
+        if (state.notices.length === 0) {
+          listEl.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-400">등록된 공지가 없습니다.</div>`;
+          return;
+        }
+        const toneStyles = {
+          rose: { border: 'border-l-rose-400', badge: 'bg-rose-50 text-rose-700' },
+          sky: { border: 'border-l-sky-400', badge: 'bg-sky-50 text-sky-700' },
+          emerald: { border: 'border-l-emerald-400', badge: 'bg-emerald-50 text-emerald-700' },
+          violet: { border: 'border-l-violet-400', badge: 'bg-violet-50 text-violet-700' },
+          amber: { border: 'border-l-amber-400', badge: 'bg-amber-50 text-amber-800' },
+          indigo: { border: 'border-l-indigo-400', badge: 'bg-indigo-50 text-indigo-700' }
+        };
+        listEl.innerHTML = state.notices.map((n) => {
+          const t = toneStyles[n.tone] || toneStyles.indigo;
+          const label = n.badge || (n.pinned ? '중요' : '공지');
+          return `
+            <article class="bg-white rounded-2xl border border-slate-200 border-l-4 ${t.border} p-4 sm:p-5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${t.badge}">${escapeHtml(label)}</span>
+                  <h3 class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(n.title)}</h3>
+                </div>
+                <span class="text-[11px] text-slate-400 shrink-0">${escapeHtml(n.date)}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(n.body)}</p>
+            </article>
+          `;
+        }).join('');
+      }
+
+      // =========================
+      // TAB 4: 버스신청 (자동취합)
+      // =========================
+      function renderBusApps() {
+        const total = getBusTotalHeadcount();
+        document.getElementById('bus-total-count-top').textContent = String(total);
+        document.getElementById('bus-total-count-foot').textContent = `${total}명`;
+        document.getElementById('bus-entry-count').textContent = `${state.busApplications.length}건`;
+
+        const tbody = document.getElementById('bus-app-tbody');
+        if (state.busApplications.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-xs text-slate-400">신청 내역이 없습니다. 위에서 조/교사명, 탑승자명, 인원수를 입력해 주세요.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = state.busApplications.map((a) => `
+          <tr>
+            <td class="py-2.5 pr-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(a.teacher)}</td>
+            <td class="py-2.5 pr-3 text-xs sm:text-sm text-slate-700">${escapeHtml(a.passengers)}</td>
+            <td class="py-2.5 pr-3 text-right font-bold text-sky-700 whitespace-nowrap">${Number(a.count)}명</td>
+            <td class="py-2.5 text-right">
+              <button type="button" data-delete-bus-app="${a.id}" class="text-xs font-semibold text-rose-500 hover:text-rose-700">삭제</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      // =========================
+      // TAB 5: 버스배정 (공지용)
+      // =========================
+      function renderBusAssignments() {
+        const el = document.getElementById('bus-assign-list');
+        if (state.busAssignments.length === 0) {
+          el.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-400">등록된 버스배정표가 없습니다. 우측 상단 ‘배정표 공지 추가’로 배정표를 올려주세요.</div>`;
+          return;
+        }
+        el.innerHTML = state.busAssignments.map((item) => `
+          <article class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-sky-50 text-sky-700 text-[11px] font-bold">배정 확정</span>
+                  <h3 class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(item.busTitle)}</h3>
+                </div>
+                <p class="text-xs text-indigo-600 font-semibold mt-1">${escapeHtml(item.departInfo)}</p>
+              </div>
+              <button type="button" data-delete-assign="${item.id}" class="text-xs text-slate-400 hover:text-rose-600 font-semibold shrink-0">삭제</button>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-100 p-3 text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(item.members)}</div>
+            <div class="text-[11px] text-slate-400 text-right">공지일: ${escapeHtml(item.updatedAt)}</div>
+          </article>
+        `).join('');
+      }
+
+      // =========================
+      // TAB 6: 식당정보
+      // =========================
+      function renderDining() {
+        const tbody = document.getElementById('dining-summary-tbody');
+        tbody.innerHTML = state.restaurants.map((r) => `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-2 px-3 font-bold text-slate-900">${escapeHtml(r.name)}</td>
+            <td class="py-2 px-3 text-slate-700">${escapeHtml(r.signature)}</td>
+            <td class="py-2 px-3 text-right font-semibold text-indigo-700 whitespace-nowrap">${escapeHtml(r.signaturePrice)}</td>
+          </tr>
+        `).join('');
+
+        const el = document.getElementById('dining-list');
+        el.innerHTML = state.restaurants.map((r) => `
+          <article class="bg-white rounded-2xl border border-slate-200 border-t-4 ${r.accent} p-4 space-y-3 flex flex-col justify-between">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-base font-bold text-slate-900">${escapeHtml(r.name)}</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${r.badgeCls}">대표: ${escapeHtml(r.signature)}</span>
+              </div>
+              <div class="divide-y divide-slate-100 border-t border-b border-slate-100">
+                ${r.menus.map((m) => `
+                  <div class="py-1.5 flex items-center justify-between gap-2 text-xs sm:text-sm">
+                    <span class="text-slate-700">${escapeHtml(m.name)}</span>
+                    <span class="font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(m.price)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-500">${escapeHtml(r.note)}</p>
+          </article>
+        `).join('');
+      }
+
+      // =========================
+      // Events
+      // =========================
+      document.querySelectorAll('.nav-tab-desktop, .nav-tab-mobile').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Seats filter & interactions
+      document.getElementById('group-select-filter').addEventListener('change', (e) => {
+        state.selectedGroup = e.target.value;
+        renderSeats();
+        lucide.createIcons();
+      });
+
+      document.getElementById('student-search-input').addEventListener('input', (e) => {
+        state.studentQuery = e.target.value;
+        renderSeats();
+        lucide.createIcons();
+      });
+
+      document.getElementById('btn-seat-filter-reset').addEventListener('click', () => {
+        state.selectedGroup = '전체';
+        state.studentQuery = '';
+        document.getElementById('student-search-input').value = '';
+        renderSeats();
+        lucide.createIcons();
+      });
+
+      document.getElementById('seat-map-grid').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-seat-toast]');
+        if (btn) showToast(btn.dataset.seatToast, 'info');
+      });
+
+      document.getElementById('student-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-pick-group]');
+        if (!btn) return;
+        state.selectedGroup = state.selectedGroup === btn.dataset.pickGroup ? '전체' : btn.dataset.pickGroup;
+        renderSeats();
+        lucide.createIcons();
+      });
+
+      document.getElementById('btn-seat-copy').addEventListener('click', () => {
+        const summaries = buildGroupSummaries();
+        const lines = summaries.map((g) => `${g.group}${g.teacher && g.teacher !== '스태프' ? `(${g.teacher})` : ''} [${g.seats.length}명]: ${g.seats.map((x) => x.label).join(', ')}`);
+        const text = `[1관 춘천 엔타점 메가박스 좌석배정표 - 총 ${getAssignedSeatsFlat().length}명]\n` + lines.join('\n');
+        copyToClipboard(text, '조별 좌석배정표가 복사되었습니다.');
+      });
+
+      // Cars (Parking Settlement - synced with Google Sheets)
+      document.getElementById('car-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const plate = document.getElementById('car-plate').value.trim().replace(/\s+/g, ' ');
+        const owner = document.getElementById('car-owner').value.trim();
+        if (!plate || !owner) return;
+        if (isSheetConnected()) {
+          try {
+            showToast('구글 시트에 저장 중...', 'info');
+            await postToSheet('addCar', { plate, owner });
+            e.target.reset();
+            showToast(`${plate} 차량이 구글 시트에 등록되었습니다.`, 'success');
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+          return;
+        }
+        if (state.cars.some((c) => c.plate.replace(/\s/g, '') === plate.replace(/\s/g, ''))) {
+          showToast('이미 등록된 차량번호입니다.', 'error');
+          return;
+        }
+        state.cars.push({ id: `c-${Date.now()}`, plate, owner });
+        saveState();
+        e.target.reset();
+        renderActive();
+        showToast(`${plate} 차량이 등록되었습니다.`, 'success');
+      });
+
+      document.getElementById('car-table-body').addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-delete-car]');
+        if (!btn) return;
+        if (isSheetConnected()) {
+          try {
+            await postToSheet('deleteCar', { id: btn.dataset.deleteCar });
+            showToast('차량 등록이 삭제되었습니다.');
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+          return;
+        }
+        state.cars = state.cars.filter((c) => c.id !== btn.dataset.deleteCar);
+        saveState();
+        renderActive();
+        showToast('차량 등록이 삭제되었습니다.');
+      });
+
+      document.getElementById('btn-copy-cars').addEventListener('click', () => {
+        if (state.cars.length === 0) {
+          showToast('복사할 차량이 없습니다.', 'error');
+          return;
+        }
+        const lines = state.cars.map((c, i) => `${i + 1}. ${c.plate} (${c.owner})`);
+        const text = `[세빛나 영화관 주차비 정산 요청 - 총 ${state.cars.length}대]\n` + lines.join('\n');
+        copyToClipboard(text, `차량 ${state.cars.length}대 목록이 복사되었습니다.`);
+      });
+
+      document.getElementById('btn-export-cars-csv').addEventListener('click', () => {
+        if (state.cars.length === 0) {
+          showToast('저장할 차량이 없습니다.', 'error');
+          return;
+        }
+        const rows = [['번호', '차량번호', '이름']];
+        state.cars.forEach((c, i) => rows.push([String(i + 1), c.plate, c.owner]));
+        const csv = '\uFEFF' + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '세빛나_차량등록_주차정산.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('주차 정산용 CSV 파일을 저장했습니다.', 'success');
+      });
+
+      // Notices Modal
+      const noticeModal = document.getElementById('modal-notice');
+      function closeNoticeModal() {
+        noticeModal.classList.add('hidden');
+        noticeModal.classList.remove('flex');
+      }
+      document.getElementById('btn-open-notice-modal').addEventListener('click', () => {
+        noticeModal.classList.remove('hidden');
+        noticeModal.classList.add('flex');
+      });
+      document.getElementById('btn-close-notice-modal').addEventListener('click', closeNoticeModal);
+      document.getElementById('btn-cancel-notice-modal').addEventListener('click', closeNoticeModal);
+      noticeModal.addEventListener('click', (e) => { if (e.target === noticeModal) closeNoticeModal(); });
+
+      document.getElementById('btn-copy-notices').addEventListener('click', () => {
+        if (state.notices.length === 0) {
+          showToast('복사할 공지사항이 없습니다.', 'error');
+          return;
+        }
+        const text = '[즐거운 영화관람 - 이것만은 꼭 지켜요!]\n\n' +
+          state.notices.map((n) => `■ ${n.title}\n${n.body}`).join('\n\n') +
+          '\n\n안전하고 즐거운 영화관람을 위해 잘 지킬 수 있겠죠?';
+        copyToClipboard(text, '공지사항 전체가 복사되었습니다.');
+      });
+
+      document.getElementById('notice-add-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const title = document.getElementById('new-notice-title').value.trim();
+        const body = document.getElementById('new-notice-body').value.trim();
+        if (!title || !body) return;
+        if (isSheetConnected()) {
+          try {
+            await postToSheet('addNotice', { title, body });
+            e.target.reset();
+            closeNoticeModal();
+            showToast('공지가 구글 시트에 등록되었습니다.', 'success');
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+          return;
+        }
+        state.notices.unshift({ id: Date.now(), pinned: false, badge: '추가 공지', tone: 'indigo', title, body, date: '2026.12.21' });
+        saveState();
+        e.target.reset();
+        closeNoticeModal();
+        renderActive();
+        showToast('공지가 등록되었습니다.', 'success');
+      });
+
+      // Bus Applications (synced with Google Sheets)
+      document.getElementById('bus-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const teacher = document.getElementById('bus-teacher').value.trim();
+        const passengers = document.getElementById('bus-passengers').value.trim();
+        const count = Math.max(1, parseInt(document.getElementById('bus-headcount').value, 10) || 1);
+        if (!teacher || !passengers) return;
+        if (isSheetConnected()) {
+          try {
+            showToast('구글 시트에 저장 중...', 'info');
+            await postToSheet('addBus', { teacher, passengers, count });
+            e.target.reset();
+            document.getElementById('bus-headcount').value = '1';
+            showToast(`${teacher} (${count}명) 버스 신청이 저장되었습니다.`, 'success');
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+          return;
+        }
+        state.busApplications.push({ id: `ba-${Date.now()}`, teacher, passengers, count });
+        saveState();
+        e.target.reset();
+        document.getElementById('bus-headcount').value = '1';
+        renderActive();
+        showToast(`${teacher} (${count}명) 버스 신청이 등록되었습니다.`, 'success');
+      });
+
+      document.getElementById('bus-app-tbody').addEventListener('click', async (e) => {
+        const delBtn = e.target.closest('[data-delete-bus-app]');
+        if (!delBtn) return;
+        if (isSheetConnected()) {
+          try {
+            await postToSheet('deleteBus', { id: delBtn.dataset.deleteBusApp });
+            showToast('버스 신청 내역이 삭제되었습니다.');
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+          return;
+        }
+        state.busApplications = state.busApplications.filter((a) => a.id !== delBtn.dataset.deleteBusApp);
+        saveState();
+        renderActive();
+        showToast('버스 신청 내역이 삭제되었습니다.');
+      });
+
+      document.getElementById('btn-copy-bus-apps').addEventListener('click', () => {
+        if (state.busApplications.length === 0) {
+          showToast('복사할 버스 신청 내역이 없습니다.', 'error');
+          return;
+        }
+        const total = getBusTotalHeadcount();
+        const lines = state.busApplications.map((a, i) => `${i + 1}. ${a.teacher} (${a.count}명) - ${a.passengers}`);
+        const text = `[세빛나 영화관 버스 신청 취합 - 총 ${total}명]\n` + lines.join('\n');
+        copyToClipboard(text, `버스 신청 현황(총 ${total}명)이 복사되었습니다.`);
+      });
+
+      // Bus Assignment Notice
+      const assignModal = document.getElementById('modal-assign');
+      function closeAssignModal() {
+        assignModal.classList.add('hidden');
+        assignModal.classList.remove('flex');
+      }
+      document.getElementById('btn-open-assign-modal').addEventListener('click', () => {
+        assignModal.classList.remove('hidden');
+        assignModal.classList.add('flex');
+      });
+      document.getElementById('btn-close-assign-modal').addEventListener('click', closeAssignModal);
+      document.getElementById('btn-cancel-assign-modal').addEventListener('click', closeAssignModal);
+      assignModal.addEventListener('click', (e) => { if (e.target === assignModal) closeAssignModal(); });
+
+      document.getElementById('assign-add-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const busTitle = document.getElementById('new-assign-bus').value.trim();
+        const departInfo = document.getElementById('new-assign-time').value.trim();
+        const members = document.getElementById('new-assign-members').value.trim();
+        if (!busTitle || !departInfo || !members) return;
+        if (isSheetConnected()) {
+          try {
+            await postToSheet('addAssign', { busTitle, departInfo, members });
+            e.target.reset();
+            closeAssignModal();
+            showToast('버스배정표 공지가 구글 시트에 등록되었습니다.', 'success');
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+          return;
+        }
+        state.busAssignments.push({ id: `as-${Date.now()}`, busTitle, departInfo, members, updatedAt: '2026.12.21' });
+        saveState();
+        e.target.reset();
+        closeAssignModal();
+        renderActive();
+        showToast('버스배정표 공지가 등록되었습니다.', 'success');
+      });
+
+      document.getElementById('bus-assign-list').addEventListener('click', async (e) => {
+        const delBtn = e.target.closest('[data-delete-assign]');
+        if (!delBtn) return;
+        if (isSheetConnected()) {
+          try {
+            await postToSheet('deleteAssign', { id: delBtn.dataset.deleteAssign });
+            showToast('버스배정표 공지가 삭제되었습니다.');
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+          return;
+        }
+        state.busAssignments = state.busAssignments.filter((item) => item.id !== delBtn.dataset.deleteAssign);
+        saveState();
+        renderActive();
+        showToast('버스배정표 공지가 삭제되었습니다.');
+      });
+
+      document.getElementById('btn-copy-bus-assign').addEventListener('click', () => {
+        if (state.busAssignments.length === 0) {
+          showToast('복사할 버스배정표가 없습니다.', 'error');
+          return;
+        }
+        const headerInfo = '• 탑승시각: 13시 10분, 13시까지 집결\n• 주의사항: 버스가 5분 이상 정차하지 못하니 10분 전에는 모여있어야 탑승이 가능합니다.';
+        const text = '[세빛나 영화관 버스배정표 공지]\n' + headerInfo + '\n\n' + state.busAssignments.map((item) => `${item.busTitle}\n${item.departInfo}\n${item.members}`).join('\n\n');
+        copyToClipboard(text, '버스배정표 전체가 복사되었습니다.');
+      });
+
+      // Dining copy summary
+      document.getElementById('btn-copy-dining').addEventListener('click', () => {
+        const lines = state.restaurants.map((r, i) => `${i + 1}. ${r.name} - ${r.signature} (${r.signaturePrice})`);
+        const text = '[춘천 엔타 식당 15,000원 이하 한눈에 보기]\n' + lines.join('\n') + '\n(2026.12.21 온라인 조사 · 방문 전 매장에서 가격 확인)';
+        copyToClipboard(text, '식당 요약 목록이 복사되었습니다.');
+      });
+
+      // =========================
+      // TAB 7: 영수증 업로드 (점심 식사비 정산)
+      // =========================
+      let pendingReceiptDataUrl = '';
+
+      function formatWon(n) {
+        return (Number(n) || 0).toLocaleString('ko-KR') + '원';
+      }
+
+      function compressImageFile(file, maxWidth = 900, quality = 0.72) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('이미지를 읽을 수 없습니다.'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('올바른 이미지 파일이 아닙니다.'));
+            img.onload = () => {
+              const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+              const canvas = document.createElement('canvas');
+              canvas.width = Math.round(img.width * scale);
+              canvas.height = Math.round(img.height * scale);
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function renderReceipts() {
+        const totalAmt = state.receipts.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+        document.getElementById('receipt-total-top').textContent = totalAmt.toLocaleString('ko-KR');
+        document.getElementById('receipt-total-foot').textContent = formatWon(totalAmt);
+        document.getElementById('receipt-count-badge').textContent = `${state.receipts.length}건`;
+
+        const tbody = document.getElementById('receipt-table-body');
+        if (state.receipts.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-xs text-slate-400">등록된 영수증이 없습니다. 위에서 조-분반교사명, 총금액, 영수증 사진, 은행-계좌번호를 입력해 주세요.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = state.receipts.map((r) => {
+          let receiptCell = '<span class="text-xs text-slate-400">없음</span>';
+          if (r.receiptUrl && r.receiptUrl.startsWith('http')) {
+            receiptCell = `<a href="${escapeHtml(r.receiptUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold">사진 보기</a>`;
+          } else if (r.receiptImage) {
+            receiptCell = `<button type="button" data-view-receipt="${escapeHtml(r.id)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold">사진 보기</button>`;
+          }
+          return `
+            <tr>
+              <td class="py-2.5 pr-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(r.teacher)}</td>
+              <td class="py-2.5 pr-3 text-right font-bold text-emerald-700 whitespace-nowrap">${formatWon(r.amount)}</td>
+              <td class="py-2.5 pr-3 text-center whitespace-nowrap">${receiptCell}</td>
+              <td class="py-2.5 pr-3 text-xs sm:text-sm text-slate-700 whitespace-nowrap">${escapeHtml(r.account)}</td>
+              <td class="py-2.5 text-right">
+                <button type="button" data-delete-receipt="${escapeHtml(r.id)}" class="text-xs font-semibold text-rose-500 hover:text-rose-700">삭제</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('receipt-file').addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        const box = document.getElementById('receipt-preview-box');
+        if (!file) {
+          pendingReceiptDataUrl = '';
+          box.classList.add('hidden');
+          box.classList.remove('flex');
+          return;
+        }
+        try {
+          pendingReceiptDataUrl = await compressImageFile(file);
+          document.getElementById('receipt-preview-img').src = pendingReceiptDataUrl;
+          document.getElementById('receipt-preview-name').textContent = file.name;
+          box.classList.remove('hidden');
+          box.classList.add('flex');
+        } catch (err) {
+          pendingReceiptDataUrl = '';
+          showToast(err.message || '이미지 처리에 실패했습니다.', 'error');
+        }
+      });
+
+      document.getElementById('receipt-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const teacher = document.getElementById('receipt-teacher').value.trim();
+        const amount = parseInt(document.getElementById('receipt-amount').value, 10) || 0;
+        const account = document.getElementById('receipt-account').value.trim();
+        if (!teacher || amount <= 0 || !account) {
+          showToast('모든 항목을 올바르게 입력해 주세요.', 'error');
+          return;
+        }
+        if (!pendingReceiptDataUrl) {
+          showToast('영수증 사진을 첨부해 주세요.', 'error');
+          return;
+        }
+        if (isSheetConnected()) {
+          try {
+            showToast('영수증을 구글 드라이브/시트에 저장 중...', 'info');
+            await postToSheet('addReceipt', { teacher, amount, account, receiptImage: pendingReceiptDataUrl });
+            e.target.reset();
+            pendingReceiptDataUrl = '';
+            document.getElementById('receipt-preview-box').classList.add('hidden');
+            document.getElementById('receipt-preview-box').classList.remove('flex');
+            showToast(`${teacher} 영수증이 저장되었습니다.`, 'success');
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+          return;
+        }
+        state.receipts.push({
+          id: `rc-${Date.now()}`,
+          teacher,
+          amount,
+          receiptImage: pendingReceiptDataUrl,
+          receiptUrl: '',
+          account
+        });
+        saveState();
+        e.target.reset();
+        pendingReceiptDataUrl = '';
+        document.getElementById('receipt-preview-box').classList.add('hidden');
+        document.getElementById('receipt-preview-box').classList.remove('flex');
+        renderActive();
+        showToast(`${teacher} 영수증(${formatWon(amount)})이 등록되었습니다.`, 'success');
+      });
+
+      const receiptModal = document.getElementById('modal-receipt-view');
+      function closeReceiptModal() {
+        receiptModal.classList.add('hidden');
+        receiptModal.classList.remove('flex');
+      }
+      document.getElementById('btn-close-receipt-modal').addEventListener('click', closeReceiptModal);
+      receiptModal.addEventListener('click', (e) => { if (e.target === receiptModal) closeReceiptModal(); });
+
+      document.getElementById('receipt-table-body').addEventListener('click', async (e) => {
+        const viewBtn = e.target.closest('[data-view-receipt]');
+        if (viewBtn) {
+          const item = state.receipts.find((r) => r.id === viewBtn.dataset.viewReceipt);
+          if (item && item.receiptImage) {
+            document.getElementById('receipt-modal-title').textContent = `${item.teacher} 영수증 (${formatWon(item.amount)})`;
+            document.getElementById('receipt-modal-img').src = item.receiptImage;
+            receiptModal.classList.remove('hidden');
+            receiptModal.classList.add('flex');
+          }
+          return;
+        }
+        const delBtn = e.target.closest('[data-delete-receipt]');
+        if (!delBtn) return;
+        if (isSheetConnected()) {
+          try {
+            await postToSheet('deleteReceipt', { id: delBtn.dataset.deleteReceipt });
+            showToast('영수증 내역이 삭제되었습니다.');
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+          return;
+        }
+        state.receipts = state.receipts.filter((r) => r.id !== delBtn.dataset.deleteReceipt);
+        saveState();
+        renderActive();
+        showToast('영수증 내역이 삭제되었습니다.');
+      });
+
+      document.getElementById('btn-copy-receipts').addEventListener('click', () => {
+        if (state.receipts.length === 0) {
+          showToast('복사할 영수증 내역이 없습니다.', 'error');
+          return;
+        }
+        const totalAmt = state.receipts.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+        const lines = state.receipts.map((r, i) => `${i + 1}. ${r.teacher} | ${formatWon(r.amount)} | ${r.account}${r.receiptUrl ? ' | ' + r.receiptUrl : ''}`);
+        const text = `[세빛나 영화관 점심 영수증 정산 - 총 ${state.receipts.length}건 / ${formatWon(totalAmt)}]\n` + lines.join('\n');
+        copyToClipboard(text, '영수증 정산 목록이 복사되었습니다.');
+      });
+
+      document.getElementById('btn-export-receipts-csv').addEventListener('click', () => {
+        if (state.receipts.length === 0) {
+          showToast('저장할 영수증 내역이 없습니다.', 'error');
+          return;
+        }
+        const rows = [['번호', '조-분반교사명', '총금액', '영수증', '은행-계좌번호']];
+        state.receipts.forEach((r, i) => rows.push([String(i + 1), r.teacher, String(r.amount), r.receiptUrl || '이미지 첨부됨', r.account]));
+        const csv = '\uFEFF' + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '세빛나_영수증_점심정산.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('영수증 정산용 CSV 파일을 저장했습니다.', 'success');
+      });
+
+      // Init
+      switchTab('notices');
+      syncFromSheet(true);
+      setInterval(() => syncFromSheet(true), 8000);
+    })();
+  </script>
+</body>
+</html>
